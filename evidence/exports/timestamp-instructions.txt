@@ -1,7 +1,7 @@
 LPHA-SOS — Timestamp 생성 지시사항
 ====================================
-생성일: 2026-05-20T01:44:22Z
-저장소 버전: 0.1.0-dev
+생성일: 2026-05-20T06:16:20Z
+저장소 버전: 916e533
 저작자: HWAKSUNG OH
 
 중요:
@@ -24,8 +24,8 @@ LPHA-SOS — Timestamp 생성 지시사항
   우선 순위별 목록:
 
   [최우선] 소스 아카이브 — 릴리스의 핵심 증거
-    evidence/releases/lpha-sos-0.1.0-dev.tar.gz
-    evidence/releases/lpha-sos-0.1.0-dev.tar.gz.sha256
+    evidence/releases/lpha-sos-916e533.tar.gz
+    evidence/releases/lpha-sos-916e533.tar.gz.sha256
 
   [권장] SHA-256 매니페스트 — 모든 파일의 해시 목록
     evidence/manifest/sha256-YYYYMMDD-HHMMSS.txt
@@ -39,15 +39,15 @@ LPHA-SOS — Timestamp 생성 지시사항
 ====================================
 
   # 소스 아카이브 timestamp
-  ots stamp evidence/releases/lpha-sos-0.1.0-dev.tar.gz
-  # → evidence/releases/lpha-sos-0.1.0-dev.tar.gz.ots 생성
+  ots stamp evidence/releases/lpha-sos-916e533.tar.gz
+  # → evidence/releases/lpha-sos-916e533.tar.gz.ots 생성
 
   # SHA-256 매니페스트 timestamp
   ots stamp evidence/manifest/sha256-YYYYMMDD-HHMMSS.txt
   # → evidence/manifest/sha256-YYYYMMDD-HHMMSS.txt.ots 생성
 
   # .ots 파일을 evidence/timestamps/ 로 이동
-  mv evidence/releases/lpha-sos-0.1.0-dev.tar.gz.ots evidence/timestamps/
+  mv evidence/releases/lpha-sos-916e533.tar.gz.ots evidence/timestamps/
   mv evidence/manifest/sha256-*.ots evidence/timestamps/ 2>/dev/null || true
 
 ====================================
@@ -55,12 +55,12 @@ LPHA-SOS — Timestamp 생성 지시사항
 ====================================
 
   # 검증 (Bitcoin 블록체인 확인 후)
-  ots verify evidence/timestamps/lpha-sos-0.1.0-dev.tar.gz.ots \
-    -f evidence/releases/lpha-sos-0.1.0-dev.tar.gz
+  ots verify evidence/timestamps/lpha-sos-916e533.tar.gz.ots \
+    -f evidence/releases/lpha-sos-916e533.tar.gz
 
   # 검증 정보 저장
-  ots info evidence/timestamps/lpha-sos-0.1.0-dev.tar.gz.ots \
-    > evidence/timestamps/ots-info-0.1.0-dev.txt
+  ots info evidence/timestamps/lpha-sos-916e533.tar.gz.ots \
+    > evidence/timestamps/ots-info-916e533.txt
 
 ====================================
 5. .ots 파일 보관 원칙

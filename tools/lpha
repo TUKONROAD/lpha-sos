@@ -367,8 +367,7 @@ def main():
     vault_serve_p = vault_sub.add_parser("serve", help="lpha-vaultd 실행")
     vault_serve_p.add_argument("--vault", help="Vault 경로")
 
-    sub.add_parser("profile", help="프로파일 목록").add_subparsers(dest="profile_command")
-    plist = sub.add_parser("profile", help="프로파일")
+    plist = sub.add_parser("profile", help="프로파일 목록")
     plist_sub = plist.add_subparsers(dest="profile_command")
     plist_sub.add_parser("list", help="프로파일 목록")
 

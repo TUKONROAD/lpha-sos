@@ -1,4 +1,13 @@
-name: LPHA-SOS CI
+name: Scriptor OS / LPHA-SOS CI
+
+# 배포 전 품질 게이트 (docs/testing-and-release-gate.md 참고)
+# 안전한 테스트와 dry-run만 실행합니다.
+# 다음은 CI에서 실행하지 않습니다:
+#   - archive --apply 생성
+#   - GitHub Release 자동 생성
+#   - ISO 빌드
+#   - git push
+#   - sudo 또는 외부 패키지 설치 (shellcheck 제외)
 
 on:
   push:
@@ -7,8 +16,8 @@ on:
     branches: ["main"]
 
 jobs:
-  smoke-test:
-    name: Smoke Test
+  quality-gate:
+    name: Quality Gate — run-all-tests.sh
     runs-on: ubuntu-latest
 
     steps:
@@ -20,126 +29,109 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Python 문법 검사
-        run: |
-          echo "=== Python 문법 검사 ==="
-          python3 -m py_compile apps/lpha-vaultd/lpha-vaultd.py
-          echo "  [OK] lpha-vaultd.py"
-          python3 -m py_compile ai/privacy-router.py
-          echo "  [OK] privacy-router.py"
-          python3 -m py_compile ai/model-manager.py
-          echo "  [OK] model-manager.py"
-          python3 -m py_compile tools/lpha
-          echo "  [OK] tools/lpha"
-
       - name: shellcheck 설치
         run: sudo apt-get install -y shellcheck
 
-      - name: shellcheck 실행
+      - name: 전체 자동 테스트 (run-all-tests.sh)
         run: |
-          echo "=== shellcheck ==="
-          SCRIPTS=(
-            install/first-boot-wizard.sh
-            install/install-to-disk.DANGEROUS.stub.sh
-            apps/chrome-secure-capsule/chrome-secure-install.sh
-            apps/chrome-secure-capsule/chrome-secure-launch.sh
-            apps/chrome-secure-capsule/chromium-fallback-install.sh
-            apps/obsidian-official-pack/obsidian-official-install.sh
-            build/build-rootfs.sh
-            build/build-iso.sh
-            build/verify-build.sh
-            security/sandbox/chrome-wrapper.sh
-            security/sandbox/obsidian-official-wrapper.sh
-            scripts/smoke-test.sh
-            scripts/lint.sh
-            tests/smoke.sh
-          )
-          for script in "${SCRIPTS[@]}"; do
-            if [[ -f "${script}" ]]; then
-              shellcheck -x "${script}" && echo "  [OK] ${script}" || echo "  [WARN] ${script}"
-            else
-              echo "  [SKIP] 파일 없음: ${script}"
-            fi
+          echo "=== Scriptor OS / LPHA-SOS 전체 자동 테스트 ==="
+          bash scripts/run-all-tests.sh
+
+      - name: 강화된 smoke test (tests/smoke.sh)
+        run: |
+          echo "=== Smoke Test ==="
+          bash tests/smoke.sh
+
+      - name: 기존 smoke-test.sh (하위 호환)
+        run: |
+          echo "=== Legacy Smoke Test ==="
+          bash scripts/smoke-test.sh
+
+      - name: Python 문법 검사 (명시적)
+        run: |
+          echo "=== Python 문법 검사 ==="
+          for f in apps/lpha-vaultd/lpha-vaultd.py ai/privacy-router.py \
+                   ai/model-manager.py tools/lpha ai/lpha-ai; do
+            python3 -m py_compile "${f}" && echo "  [OK] ${f}"
           done
 
       - name: 필수 파일 존재 확인
         run: |
-          echo "=== 필수 파일 존재 확인 ==="
+          echo "=== 필수 파일 확인 ==="
           REQUIRED=(
-            README.md
-            LICENSE
-            SECURITY.md
-            CONTRIBUTING.md
-            .gitignore
-            docs/architecture.md
-            docs/roadmap.md
+            README.md LICENSE SECURITY.md CONTRIBUTING.md CLAUDE.md
+            OWNERSHIP.md COPYRIGHT AUTHORS.md .gitignore
+            docs/architecture.md docs/roadmap.md docs/testing-and-release-gate.md
             docs/threat-model.md
             apps/lpha-vaultd/lpha-vaultd.py
-            apps/lpha-vault-web/index.html
-            apps/lpha-vault-web/app.js
-            apps/lpha-vault-web/style.css
-            ai/privacy-router.py
-            ai/model-manager.py
-            tools/lpha
+            apps/lpha-vault-web/index.html apps/lpha-vault-web/app.js
+            ai/privacy-router.py ai/model-manager.py tools/lpha
             install/first-boot-wizard.sh
             vault-templates/novel/Templates/Character.md
             vault-templates/novel/Templates/Scene.md
             security/nftables/lpha-base.nft
             security/policies/chrome-managed-policy.json
-            OWNERSHIP.md
-            COPYRIGHT
-            AUTHORS.md
-            legal/README.md
-            legal/release-evidence-checklist.md
-            legal/copyright-registration-kr.md
-            evidence/README.md
+            legal/README.md legal/release-evidence-checklist.md
+            legal/copyright-registration-kr.md evidence/README.md
+            tests/manual-test-plan.md
+            scripts/run-all-tests.sh scripts/create-evidence-pack.sh
+            scripts/create-source-archive.sh
           )
           for f in "${REQUIRED[@]}"; do
-            if [[ -f "${f}" ]]; then
-              echo "  [OK] ${f}"
-            else
-              echo "  [FAIL] 없음: ${f}"
-              exit 1
-            fi
+            [[ -f "${f}" ]] && echo "  [OK] ${f}" || { echo "  [FAIL] 없음: ${f}"; exit 1; }
           done
+
+      - name: 브랜드 명칭 확인
+        run: |
+          echo "=== 브랜드 명칭 확인 ==="
+          grep -q "Scriptor OS" README.md && echo "  [OK] Scriptor OS" \
+            || { echo "  [FAIL] Scriptor OS 없음"; exit 1; }
+          grep -q "LPHA-SOS" README.md && echo "  [OK] LPHA-SOS" \
+            || { echo "  [FAIL] LPHA-SOS 없음"; exit 1; }
+          grep -q "HWAKSUNG OH" OWNERSHIP.md && echo "  [OK] 저작자 정보" \
+            || { echo "  [FAIL] OWNERSHIP.md 저작자 없음"; exit 1; }
+
+      - name: 보안 점검 — 민감정보 없음
+        run: |
+          echo "=== 보안 점검 ==="
+          FOUND=$(grep -rn \
+            -e 'sk-[A-Za-z0-9]\{20,\}' \
+            -e 'AKIA[A-Z0-9]\{16\}' \
+            -e 'ghp_[A-Za-z0-9]\{36\}' \
+            --include="*.py" --include="*.toml" --include="*.sh" \
+            --exclude-dir=.git . 2>/dev/null \
+            | grep -v "privacy-router" | grep -v "create-evidence-pack" || true)
+          if [[ -n "${FOUND}" ]]; then
+            echo "  [FAIL] API 키 패턴 발견: ${FOUND}"; exit 1
+          else
+            echo "  [OK] 실제 API 키 패턴 없음"
+          fi
+          find . \( -name "*.gguf" -o -name "*.deb" -o -name "*.AppImage" \) \
+            ! -path "./.git/*" | while read -r f; do
+            echo "  [FAIL] 외부 바이너리 발견: ${f}"; exit 1
+          done
+          echo "  [OK] 외부 바이너리 없음"
 
       - name: lpha CLI 실행 테스트
         run: |
-          echo "=== lpha CLI 실행 테스트 ==="
+          echo "=== lpha CLI ==="
           python3 tools/lpha doctor
           python3 tools/lpha pack list
-          python3 tools/lpha profile list
 
-      - name: privacy-router.py 기능 테스트
+      - name: privacy-router 기능 테스트
         run: |
-          echo "=== privacy-router.py 기능 테스트 ==="
-          echo "안전한 텍스트입니다." | python3 ai/privacy-router.py --json
+          echo "=== privacy-router ==="
+          echo "안전한 텍스트." | python3 ai/privacy-router.py --json
           echo "test@example.com" | python3 ai/privacy-router.py --json || true
 
-      - name: model-manager.py 기능 테스트
+      - name: evidence 스크립트 dry-run
         run: |
-          echo "=== model-manager.py 기능 테스트 ==="
-          python3 ai/model-manager.py status
+          echo "=== evidence dry-run ==="
+          bash scripts/create-evidence-pack.sh && echo "  [OK] create-evidence-pack.sh"
+          bash scripts/create-source-archive.sh && echo "  [OK] create-source-archive.sh"
+          bash scripts/create-copyright-export.sh && echo "  [OK] create-copyright-export.sh"
+          bash scripts/create-timestamp-instructions.sh > /dev/null && echo "  [OK] create-timestamp-instructions.sh"
 
-      - name: 전체 smoke test
-        run: |
-          echo "=== Smoke Test ==="
-          bash tests/smoke.sh
-
-      - name: 증거 패키지 스크립트 dry-run 테스트
-        run: |
-          echo "=== 증거 패키지 스크립트 dry-run ==="
-          bash scripts/create-evidence-pack.sh
-          echo "  [OK] create-evidence-pack.sh dry-run"
-          bash scripts/create-source-archive.sh
-          echo "  [OK] create-source-archive.sh dry-run"
-          bash scripts/create-copyright-export.sh
-          echo "  [OK] create-copyright-export.sh dry-run"
-          bash scripts/create-timestamp-instructions.sh > /dev/null
-          echo "  [OK] create-timestamp-instructions.sh"
-
-  # ISO 빌드는 CI에서 강제로 수행하지 않음
+  # ISO 빌드, GitHub Release, archive --apply는 CI에서 수행하지 않음
   # build-iso:
-  #   name: ISO Build (disabled in CI)
-  #   runs-on: ubuntu-latest
   #   if: false  # 수동 트리거 전용

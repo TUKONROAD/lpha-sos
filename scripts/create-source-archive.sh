@@ -30,13 +30,20 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 APPLY=false
 VERSION=""
+VERSION_EXPLICIT=false  # --version이 명시적으로 전달된 경우 true
 
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=true ;;
-    --version=*) VERSION="${arg#--version=}" ;;
+    --version=*)
+      VERSION="${arg#--version=}"
+      VERSION_EXPLICIT=true
+      ;;
     --help|-h)
-      echo "사용법: $0 [--apply] [--version=X.X.X]"
+      echo "사용법: $0 [--apply] [--version=RELEASE_NAME]"
+      echo ""
+      echo "  --version=scriptor-os-lite-v0.1  →  scriptor-os-lite-v0.1.tar.gz"
+      echo "  (버전 미지정)                     →  lpha-sos-<git-tag>.tar.gz"
       exit 0
       ;;
   esac
@@ -57,15 +64,22 @@ if [[ -z "${VERSION}" ]]; then
 fi
 
 TIMESTAMP="$(date +%Y%m%d)"
-ARCHIVE_NAME="lpha-sos-${VERSION}"
+# --version이 명시적으로 주어진 경우 그대로 사용 (예: scriptor-os-lite-v0.1)
+# 미지정 시 lpha-sos-<git-tag> 형태로 자동 생성
+if [[ "${VERSION_EXPLICIT}" == true ]]; then
+  ARCHIVE_NAME="${VERSION}"
+else
+  ARCHIVE_NAME="lpha-sos-${VERSION}"
+fi
 RELEASES_DIR="${REPO_ROOT}/evidence/releases"
 ARCHIVE_PATH="${RELEASES_DIR}/${ARCHIVE_NAME}.tar.gz"
 HASH_PATH="${RELEASES_DIR}/${ARCHIVE_NAME}.tar.gz.sha256"
 
 echo ""
-echo "LPHA-SOS 소스 아카이브 생성"
+echo "Scriptor OS / LPHA-SOS 소스 아카이브 생성"
 echo "=================================="
 echo "버전: ${VERSION}"
+echo "아카이브명: ${ARCHIVE_NAME}"
 echo "출력: ${ARCHIVE_PATH}"
 echo ""
 

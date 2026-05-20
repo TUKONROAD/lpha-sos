@@ -128,6 +128,14 @@ evidence/releases/*.sha256
 # Git bundle (크기가 크므로 저장소에 미포함 — 오프라인 백업 보관)
 evidence/exports/*.bundle
 
+# 생성된 evidence 파일 (로컬 전용 — 오프라인 보관, git 추적 불필요)
+evidence/exports/git-log-*.txt
+evidence/exports/git-status-*.txt
+evidence/exports/file-list-*.txt
+evidence/exports/EVIDENCE-PACK-README-*.txt
+evidence/exports/copyright-docs/
+evidence/manifest/sha256-*.txt
+
 # Python cache (lpha-vaultd, tools 실행 시 생성됨)
 apps/lpha-vaultd/__pycache__/
 apps/lpha-vault-web/__pycache__/

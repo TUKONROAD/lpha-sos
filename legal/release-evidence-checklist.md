@@ -5,10 +5,30 @@
 
 ---
 
+## Part 0: 자동 테스트 통과 (필수 선행 조건)
+
+- [ ] **전체 자동 테스트 PASS**: `bash scripts/run-all-tests.sh` → **PASS**
+- [ ] **smoke test PASS**: `bash tests/smoke.sh` → 통과
+
+---
+
+## Part 0.5: 수동 테스트 핵심 항목 (필수)
+
+*`tests/manual-test-plan.md` 참고*
+
+- [ ] **lpha-vaultd 실제 실행 확인** — `python3 apps/lpha-vaultd/lpha-vaultd.py` 시작 성공
+- [ ] **LPHA Vault Web 브라우저 접속 확인** — `http://127.0.0.1:47831` 정상 로드
+- [ ] **Privacy Router 실제 탐지 확인** — 이메일 탐지, 안전 텍스트 구분
+- [ ] **source archive 압축 해제 테스트** — `tar -tzf scriptor-os-lite-v0.1.tar.gz | head -20`
+- [ ] **README 설치 명령 검증** — 첫 실행 명령이 실제로 작동하는지 확인
+
+---
+
 ## Part 1: 코드 품질 및 보안 확인
 
 ### 기본 검사
-- [ ] **모든 테스트 통과**: `bash tests/smoke.sh`
+- [ ] **전체 자동 테스트**: `bash scripts/run-all-tests.sh` → PASS
+- [ ] **smoke test**: `bash tests/smoke.sh`
 - [ ] **Python 문법 검사**: `bash scripts/lint.sh`
 - [ ] **shellcheck 통과** (설치된 경우)
 - [ ] **빌드 검증**: `bash build/verify-build.sh`

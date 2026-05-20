@@ -235,6 +235,31 @@ Chrome, Obsidian, Brave, AI 모델 같은 외부 구성요소는 **사용자 동
 
 ---
 
+## 품질 원칙
+
+Scriptor OS / LPHA-SOS는 구현 후 바로 배포하지 않습니다.
+모든 변경은 다음 과정을 거칩니다:
+
+```
+구현 → 작동 테스트 → 디버깅 → 재테스트 → 보안 점검 → 문서 점검
+     → Git commit → evidence pack → GitHub Release
+```
+
+**테스트하지 않은 기능은 완료로 표시하지 않습니다.**
+
+```bash
+# GitHub push 전 반드시 실행
+bash scripts/run-all-tests.sh
+```
+
+| 문서 | 내용 |
+|------|------|
+| [docs/testing-and-release-gate.md](docs/testing-and-release-gate.md) | 배포 전 품질 게이트 |
+| [tests/manual-test-plan.md](tests/manual-test-plan.md) | 수동 테스트 절차 |
+| [scripts/run-all-tests.sh](scripts/run-all-tests.sh) | 자동 테스트 실행 |
+
+---
+
 ## 저작권·소유권 증거 패키지
 
 LPHA-SOS는 GitHub 공개 저장소, signed commits, release manifest, SHA-256 checksums, optional timestamp proof, 한국저작권위원회 등록 준비 문서를 함께 관리할 수 있도록 설계됩니다.
