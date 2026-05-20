@@ -1,0 +1,20 @@
+# LPHA-SOS Dev Pack 프로파일
+
+[profile]
+name = "dev-pack"
+description = "개발자 환경 (writer + dev-pack)"
+extends = "writer"
+version = "0.1.0"
+
+[components]
+rust = true
+nodejs = true
+bun_or_pnpm = true
+github_cli = true
+python_venv = true
+tauri = "optional"
+
+[notes]
+# VS Code는 포함하지 않습니다. 사용자가 직접 설치하세요.
+# Docker는 포함하지 않습니다.
+# Snap 의존 없음.

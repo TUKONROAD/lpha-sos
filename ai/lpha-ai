@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""
+lpha-ai — LPHA-SOS AI 런타임 CLI
+
+사용법:
+  lpha-ai status
+  lpha-ai model add /path/to/model.gguf [--name NAME]
+  lpha-ai model list
+  lpha-ai model remove NAME
+  lpha-ai start --model NAME [--host HOST] [--port PORT] [--ctx N] [--threads N]
+  lpha-ai stop
+  lpha-ai privacy-check [FILE]     (stdin으로도 가능)
+
+AI 모델은 저장소에 포함되지 않습니다.
+AI 서버는 부팅 시 자동으로 시작하지 않습니다.
+"""
+
+import os
+import pathlib
+import subprocess
+import sys
+
+SCRIPT_DIR = pathlib.Path(__file__).parent
+REPO_ROOT = SCRIPT_DIR.parent
+MODEL_MANAGER = SCRIPT_DIR / "model-manager.py"
+PRIVACY_ROUTER = SCRIPT_DIR / "privacy-router.py"
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+
+    cmd = sys.argv[1]
+    rest = sys.argv[2:]
+
+    if cmd == "status":
+        return subprocess.run([sys.executable, str(MODEL_MANAGER), "status"] + rest).returncode
+
+    elif cmd == "model":
+        return subprocess.run([sys.executable, str(MODEL_MANAGER), "model"] + rest).returncode
+
+    elif cmd == "start":
+        return subprocess.run([sys.executable, str(MODEL_MANAGER), "start"] + rest).returncode
+
+    elif cmd == "stop":
+        return subprocess.run([sys.executable, str(MODEL_MANAGER), "stop"] + rest).returncode
+
+    elif cmd == "privacy-check":
+        # 파일 인자가 있으면 파일로, 없으면 stdin으로
+        if rest:
+            return subprocess.run([sys.executable, str(PRIVACY_ROUTER)] + rest).returncode
+        else:
+            return subprocess.run([sys.executable, str(PRIVACY_ROUTER)]).returncode
+
+    else:
+        print(f"알 수 없는 명령: {cmd}", file=sys.stderr)
+        print("lpha-ai --help 로 도움말을 확인하세요.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

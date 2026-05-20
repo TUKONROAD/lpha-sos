@@ -1,0 +1,23 @@
+# LPHA-SOS 보안 패키지 목록
+
+# 방화벽
+nftables
+iptables  # 호환성
+
+# AppArmor
+apparmor
+apparmor-utils
+apparmor-profiles
+
+# SSH (원격 접근, 선택)
+# openssh-server
+
+# 디스크 암호화 (장기 목표)
+# cryptsetup
+# lvm2
+
+# 감사 로그
+auditd
+
+# Sandbox (선택)
+# firejail  # Chrome/Obsidian sandbox 강화

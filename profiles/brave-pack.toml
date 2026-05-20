@@ -1,0 +1,15 @@
+# LPHA-SOS Brave Pack 프로파일
+
+[profile]
+name = "brave-pack"
+description = "Brave 브라우저 포함 환경"
+extends = "base-lite"
+version = "0.1.0"
+
+[components]
+brave_browser = "optional"
+
+[notes]
+# Brave 바이너리는 저장소에 포함하지 않습니다.
+# Brave는 독자적인 라이선스를 따릅니다 (MPL-2.0).
+# Chrome Secure Capsule 대신 또는 함께 사용할 수 있습니다.

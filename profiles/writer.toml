@@ -1,0 +1,22 @@
+# LPHA-SOS 소설 작가 프로파일
+# base-lite + 소설 Vault 템플릿 + AI 보조 구조
+
+[profile]
+name = "writer"
+description = "소설 작가 환경 (base-lite + 소설 Vault 템플릿 + AI 보조 구조)"
+extends = "base-lite"
+version = "0.1.0"
+
+[components]
+vault_templates_novel = true
+vault_templates_pkm = true
+ai_model_manager = true
+privacy_router = true
+git_backup_guide = true
+
+[optional]
+chrome_secure_capsule = "recommended"
+obsidian_official = "optional"
+local_ai = "optional"
+syncthing = "optional"
+tailscale = "optional"

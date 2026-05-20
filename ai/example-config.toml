@@ -1,0 +1,33 @@
+# LPHA-SOS AI 설정 예시
+# 이 파일을 ~/.config/lpha-sos/ai-config.toml 으로 복사해서 사용하세요.
+# API 키나 비밀 정보를 이 파일에 직접 작성하지 마세요.
+
+[general]
+# AI 서버가 자동으로 시작되지 않도록 합니다. 항상 false.
+auto_start = false
+
+# 기본 모델 이름 (model list에서 확인)
+default_model = ""
+
+[local_server]
+host = "127.0.0.1"
+port = 8080
+context_length = 2048
+threads = 4
+
+[privacy]
+# Cloud AI 전송 전 Privacy Check를 건너뛰지 않습니다.
+skip_privacy_check = false
+
+# 외부 전송 로그 위치
+# log_file = "~/.config/lpha-sos/external-sends.log"
+
+[cloud_ai]
+# Cloud AI API 키는 절대 이 파일에 작성하지 마세요.
+# 환경변수를 사용하세요:
+#   export ANTHROPIC_API_KEY="your-key"
+#   export OPENAI_API_KEY="your-key"
+#
+# v0.1에서는 실제 Cloud AI API 호출을 구현하지 않습니다.
+# Cloud AI는 Chrome Secure Capsule을 통해 수동으로 사용합니다.
+enabled = false

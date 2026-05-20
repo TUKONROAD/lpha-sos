@@ -1,0 +1,18 @@
+# LPHA-SOS AI Pack 프로파일
+
+[profile]
+name = "ai-pack"
+description = "로컬 AI 환경 (writer + ai-pack)"
+extends = "writer"
+version = "0.1.0"
+
+[components]
+llama_cpp = true
+model_manager = true
+privacy_router = true
+
+[notes]
+# AI 모델 파일은 포함하지 않습니다. 사용자가 직접 준비하세요.
+# llama.cpp는 소스에서 빌드합니다.
+# AI 서버는 자동으로 시작하지 않습니다.
+# 8GB RAM에서는 7B Q4 이하 모델을 권장합니다.

@@ -1,0 +1,135 @@
+# LPHA-SOS .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+.venv/
+venv/
+ENV/
+# 주의: build/ 디렉터리 자체는 제외하지 않음 (빌드 스크립트가 저장소에 포함됨)
+
+# Vault 데이터 (로컬 데이터는 저장소에 포함하지 않음)
+~/Vaults/
+Vaults/
+*.vault/
+vault-data/
+
+# AI 모델 파일 (절대 포함하지 않음)
+*.gguf
+*.ggml
+*.bin
+*.safetensors
+*.pt
+*.pth
+models/
+model-cache/
+
+# 외부 바이너리 (절대 포함하지 않음)
+*.deb
+*.rpm
+*.AppImage
+*.dmg
+*.exe
+chrome/
+chromium/
+obsidian/
+brave/
+
+# 비밀 정보 (절대 포함하지 않음)
+*.env
+.env
+.env.*
+secrets.toml
+secrets.json
+api_keys.txt
+*.key
+*.pem
+*.p12
+*.pfx
+
+# 로그
+*.log
+logs/
+lpha-vaultd.log
+privacy-router.log
+
+# 임시 파일
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 에디터
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 빌드 결과물 (로컬 빌드 출력만 제외 — build/ 스크립트는 저장소에 포함)
+build/output/
+build/rootfs/
+build/iso/
+*.iso
+*.img
+
+# Chrome 프로파일 데이터
+chrome-profile/
+.chrome-capsule/
+
+# Syncthing 충돌 파일
+*.sync-conflict-*
+
+# lpha-vaultd 소켓
+*.sock
+
+# 테스트 임시 파일
+tests/tmp/
+tests/fixtures/generated/
+
+# npm (dev-pack용, 기본 무시)
+node_modules/
+npm-debug.log*
+yarn-error.log
+
+# Rust (dev-pack용)
+target/
+
+# 개인 설정 (공개하지 않을 로컬 설정)
+config.local.toml
+settings.local.toml
+
+# 비밀 디렉터리 (절대 포함하지 않음)
+secrets/
+.secrets/
+
+# 증거 아카이브 (크기가 크므로 저장소에 미포함 — GitHub Release에 첨부)
+evidence/releases/*.tar.gz
+evidence/releases/*.zip
+evidence/releases/*.gz
+evidence/releases/*.sha256
+
+# Git bundle (크기가 크므로 저장소에 미포함 — 오프라인 백업 보관)
+evidence/exports/*.bundle
+
+# Python cache (lpha-vaultd, tools 실행 시 생성됨)
+apps/lpha-vaultd/__pycache__/
+apps/lpha-vault-web/__pycache__/
+tools/__pycache__/
+ai/__pycache__/

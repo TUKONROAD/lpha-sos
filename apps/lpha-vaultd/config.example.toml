@@ -1,0 +1,24 @@
+# lpha-vaultd 설정 예시
+# ~/.config/lpha-sos/vaultd.toml 로 복사해서 사용하세요.
+
+[server]
+host = "127.0.0.1"    # 기본값. 변경 시 보안 위험!
+port = 47831
+vault = "~/Vaults/Novel"
+
+# LAN 바인딩 허용 (위험 — 명시적 활성화 필요)
+# allow_lan = false
+
+# Tailscale 바인딩 허용 (사용자가 명시적으로 활성화해야 함)
+# allow_tailscale = false
+
+[security]
+# root 실행 거부 (항상 true)
+reject_root = true
+
+# Vault 디렉터리에 chmod 700 적용
+set_vault_permissions = true
+
+[logging]
+# 서버 요청 로그 (기본 비활성화)
+request_log = false

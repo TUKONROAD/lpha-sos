@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:47831; img-src 'self' data:;">
+  <title>LPHA Vault Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- 툴바 -->
+  <div class="toolbar">
+    <span class="toolbar-title">LPHA Vault Web</span>
+    <div class="toolbar-sep"></div>
+    <button class="btn btn-primary" id="btn-new-file" title="새 Markdown 파일 생성">+ 새 파일</button>
+    <button class="btn" id="btn-save" title="현재 파일 저장 (Ctrl+S)">저장</button>
+    <div class="toolbar-sep"></div>
+    <button class="btn btn-privacy" id="btn-privacy-check" title="선택 텍스트 또는 현재 문서 개인정보 검사">
+      Privacy Check
+    </button>
+    <button class="btn btn-ai" id="btn-local-ai" title="로컬 AI 연결 (수동 실행 필요)">
+      Local AI
+    </button>
+    <button class="btn btn-ai" id="btn-cloud-ai" title="Cloud AI 사용 안내">
+      Cloud AI
+    </button>
+    <div class="toolbar-sep"></div>
+    <button class="btn" id="btn-git-backup" title="Git 백업">Git 백업</button>
+    <div class="toolbar-spacer"></div>
+    <div id="sync-status" class="status-item text-small">
+      <span class="status-dot" id="sync-dot"></span>
+      <span id="sync-label">동기화</span>
+    </div>
+    <div class="toolbar-sep"></div>
+    <button class="btn" id="btn-search-toggle" title="검색">검색</button>
+  </div>
+
+  <!-- 작업 공간 -->
+  <div class="workspace">
+
+    <!-- 좌측: 파일 트리 -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <span>Vault 탐색기</span>
+        <span style="margin-left:auto;cursor:pointer;font-size:10px;color:var(--accent-blue);"
+              id="btn-refresh-tree" title="새로고침">&#8635;</span>
+      </div>
+      <div class="sidebar-search">
+        <input type="text" id="tree-search-input" placeholder="파일 검색..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="file-tree" id="file-tree">
+        <div class="empty-state" style="height:200px;">
+          <div class="loading-spinner"></div>
+          <div class="text-small text-muted mt-8">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 중앙: 에디터 -->
+    <div class="editor-area">
+      <div class="editor-tabs" id="editor-tabs">
+        <span class="text-muted text-small" id="no-file-tab" style="padding:0 8px;line-height:36px;">
+          파일을 선택하거나 새 파일을 만드세요
+        </span>
+      </div>
+      <div class="editor-body">
+        <div class="editor-textarea-wrap">
+          <div class="empty-state" id="editor-placeholder">
+            <div class="empty-icon">&#128221;</div>
+            <div class="empty-title">LPHA Vault Web v0.1</div>
+            <div class="empty-desc">
+              좌측 파일 탐색기에서 파일을 선택하거나,<br>
+              "새 파일" 버튼으로 Markdown 파일을 만드세요.<br><br>
+              <span class="text-muted">lpha-vaultd: http://127.0.0.1:47831</span>
+            </div>
+          </div>
+          <textarea id="editor-textarea" class="hidden"
+            placeholder="Markdown을 입력하세요...&#10;&#10;[[위키링크]] #태그 지원"
+            spellcheck="false" autocomplete="off" autocorrect="off"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: 패널 -->
+    <div class="right-panel">
+      <div class="panel-tabs">
+        <div class="panel-tab active" data-panel="preview">미리보기</div>
+        <div class="panel-tab" data-panel="backlinks">백링크</div>
+        <div class="panel-tab" data-panel="tags">태그</div>
+        <div class="panel-tab" data-panel="tools">도구</div>
+      </div>
+      <div class="panel-content" id="panel-preview">
+        <div class="empty-state" style="height:200px;">
+          <div class="empty-desc">파일을 열면 미리보기가 표시됩니다</div>
+        </div>
+      </div>
+      <div class="panel-content hidden" id="panel-backlinks">
+        <div class="panel-section">
+          <div class="panel-section-title">백링크</div>
+          <div id="backlinks-list" class="text-small text-muted">파일을 선택하세요</div>
+        </div>
+      </div>
+      <div class="panel-content hidden" id="panel-tags">
+        <div class="panel-section">
+          <div class="panel-section-title">태그</div>
+          <div id="tags-list" class="text-small text-muted">파일을 선택하세요</div>
+        </div>
+        <div class="panel-section">
+          <div class="panel-section-title">위키링크</div>
+          <div id="wikilinks-list" class="text-small text-muted"></div>
+        </div>
+      </div>
+      <div class="panel-content hidden" id="panel-tools">
+        <div class="panel-section">
+          <div class="panel-section-title">AI 도구</div>
+          <button class="btn btn-ai" style="width:100%;margin-bottom:6px;" id="tools-local-ai">
+            Local AI 연결
+          </button>
+          <button class="btn btn-privacy" style="width:100%;margin-bottom:6px;" id="tools-privacy-check">
+            Privacy Check
+          </button>
+          <button class="btn" style="width:100%;" id="tools-cloud-ai-guide">
+            Cloud AI 사용 안내
+          </button>
+        </div>
+        <div class="panel-section mt-8">
+          <div class="panel-section-title">백업 / 동기화</div>
+          <button class="btn" style="width:100%;margin-bottom:6px;" id="tools-git-backup">
+            Git 백업
+          </button>
+          <div class="text-small text-muted mt-8">
+            Syncthing/Tailscale 동기화는<br>별도로 설정해야 합니다.<br>
+            <a href="https://tailscale.com" target="_blank" rel="noopener noreferrer"
+               style="color:var(--accent-blue)">docs/sync-over-tailscale.md</a>
+          </div>
+        </div>
+        <div class="panel-section mt-8">
+          <div class="panel-section-title">서버 상태</div>
+          <div id="server-status-display" class="text-small text-muted">확인 중...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 상태바 -->
+  <div class="statusbar">
+    <div class="status-item">
+      <span class="status-dot" id="vault-dot" title="Vault 연결 상태"></span>
+      <span id="vault-label">Vault 연결 중...</span>
+    </div>
+    <span id="file-info" class="text-small">—</span>
+    <div style="margin-left:auto;display:flex;gap:12px;">
+      <span id="autosave-label" class="text-small text-muted"></span>
+      <span id="cursor-pos" class="text-small text-muted mono"></span>
+      <span id="word-count" class="text-small text-muted"></span>
+    </div>
+  </div>
+
+</div>
+
+<!-- 토스트 컨테이너 -->
+<div id="toast-container"></div>
+
+<!-- 모달 컨테이너 -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

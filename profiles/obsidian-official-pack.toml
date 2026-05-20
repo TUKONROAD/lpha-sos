@@ -1,0 +1,17 @@
+# LPHA-SOS Obsidian Official Pack 프로파일
+
+[profile]
+name = "obsidian-official-pack"
+description = "공식 Obsidian 앱 포함 환경"
+extends = "base-lite"
+version = "0.1.0"
+
+[components]
+obsidian_official = "optional"
+
+[notes]
+# Obsidian 바이너리는 저장소에 포함하지 않습니다.
+# 공식 Obsidian 앱은 Obsidian의 독자적인 라이선스를 따릅니다.
+# 개인 사용은 무료, 상업적 사용은 유료 라이선스 필요 (확인 필요).
+# 공식 Obsidian 앱과 LPHA Vault Web은 같은 Vault를 공유할 수 있습니다.
+# LPHA-SOS는 Obsidian 코드, UI, 로고를 복제하지 않습니다.

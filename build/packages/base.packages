@@ -1,0 +1,64 @@
+# LPHA-SOS 기본 패키지 목록
+# 이 목록은 참고용입니다. 자동으로 설치되지 않습니다.
+# 배포판에 따라 패키지 이름이 다를 수 있습니다.
+
+# ── 필수 시스템 도구 ──────────────────────────────────────
+
+# 네트워크 도구
+curl
+wget
+
+# JSON 처리
+jq
+
+# 빠른 검색
+ripgrep
+
+# 버전 관리
+git
+
+# 텍스트 처리
+sed
+awk
+grep
+
+# 파일 도구
+file
+tree
+rsync
+
+# ── Python ───────────────────────────────────────────────
+
+python3
+python3-pip
+
+# ── 편집기 (최소) ─────────────────────────────────────────
+
+nano
+vim-tiny
+
+# ── 보안 ─────────────────────────────────────────────────
+
+# 방화벽
+nftables
+
+# AppArmor
+apparmor
+apparmor-utils
+
+# ── 동기화 (선택) ─────────────────────────────────────────
+
+# syncthing (선택)
+# syncthing
+
+# ── 제외 항목 ─────────────────────────────────────────────
+
+# 다음은 기본에서 제외합니다:
+# - gnome-desktop-environment
+# - kde-standard
+# - libreoffice
+# - docker.io
+# - snapd (기본 의존 없음)
+# - transmission
+# - rhythmbox
+# - evolution

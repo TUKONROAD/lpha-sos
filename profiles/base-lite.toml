@@ -1,0 +1,40 @@
+# LPHA-SOS 기본 프로파일 (Base Lite)
+# 소설 작가를 위한 최소 기본 환경
+
+[profile]
+name = "base-lite"
+description = "최소 기본 환경 (LPHA Vault Web + lpha-vaultd + Privacy Router)"
+version = "0.1.0"
+
+[components]
+lpha_vault_web = true
+lpha_vaultd = true
+privacy_router = true
+model_manager = true
+lpha_cli = true
+first_boot_wizard = true
+chrome_secure_capsule = "optional"  # 사용자 선택
+chromium_fallback = "optional"
+vault_templates_novel = true
+vault_templates_pkm = true
+
+[excludes]
+vscode = true
+gnome = true
+kde = true
+docker = true
+snap = true
+libreoffice = true
+ai_server_autostart = true
+background_messengers = true
+
+[packages]
+base = "build/packages/base.packages"
+writer = "build/packages/writer.packages"
+
+[notes]
+# 이 프로파일은 다음을 포함하지 않습니다:
+# - Chrome (선택 설치)
+# - Obsidian (선택 설치)
+# - AI 모델 (사용자 제공)
+# - Dev Pack, Game Pack (선택 설치)

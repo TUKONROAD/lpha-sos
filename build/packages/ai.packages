@@ -1,0 +1,22 @@
+# LPHA-SOS AI Pack 패키지 목록
+# ai-pack 설치 시 필요한 패키지
+
+# llama.cpp 빌드 의존성
+build-essential
+cmake
+libopenblas-dev
+liblapack-dev
+
+# GPU 가속 (선택 — 하드웨어에 따라)
+# libcudart-dev     # NVIDIA CUDA
+# opencl-headers    # OpenCL (Intel 내장 GPU)
+# intel-opencl-icd  # Intel GPU
+
+# Python AI 도구 (선택)
+# python3-pip
+# 모델 다운로드 도구 등
+
+# 주의:
+# - AI 모델 파일은 이 목록에 포함하지 않습니다.
+# - GGUF 모델은 사용자가 직접 준비해야 합니다.
+# - llama.cpp 바이너리는 소스에서 빌드합니다.

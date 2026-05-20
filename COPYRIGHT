@@ -1,0 +1,34 @@
+Copyright (c) 2026 HWAKSUNG OH
+
+Scriptor OS Lite v0.1
+Powered by LPHA-SOS (Local Personal Hybrid AI Secure OS)
+
+Product Name    : Scriptor OS
+Release Name    : Scriptor OS Lite v0.1
+Technical Name  : LPHA-SOS — Local Personal Hybrid AI Secure OS
+Repository      : lpha-sos (github.com)
+
+This repository contains original source code, documentation, templates, scripts,
+and security-oriented scaffolding for Scriptor OS / LPHA-SOS, unless otherwise noted.
+
+Licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+Third-party software keeps its own license.
+
+The following third-party components are NOT included in this repository
+and are subject to their own respective licenses:
+  - Google Chrome (Google LLC)
+  - Chromium (BSD and others)
+  - Obsidian (Dynalist Inc.)
+  - Brave Browser (Brave Software, Inc.)
+  - Godot Engine (MIT, Juan Linietsky, Ariel Manzur and contributors)
+  - llama.cpp (MIT, Georgi Gerganov and contributors)
+  - AI model files (license varies per model)
+  - Tailscale (BSD 3-Clause and others)
+  - Syncthing (MPL-2.0)
+
+For copyright registration evidence, see:
+  legal/copyright-registration-kr.md
+  legal/release-evidence-checklist.md
+  evidence/README.md

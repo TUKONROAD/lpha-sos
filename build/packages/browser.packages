@@ -1,0 +1,14 @@
+# LPHA-SOS 브라우저 패키지 목록
+# Chrome/Chromium 설치에 필요한 의존성
+
+# Chrome 설치 의존성 (Debian/Ubuntu)
+apt-transport-https
+ca-certificates
+gnupg
+
+# Chromium (패키지 관리자로 직접 설치 가능)
+# chromium-browser  # Ubuntu
+# chromium          # Debian
+
+# Chrome은 패키지 관리자가 아닌 Google 공식 저장소에서 설치:
+# chrome-secure-install.sh --apply

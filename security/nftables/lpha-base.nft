@@ -1,0 +1,138 @@
+#!/usr/sbin/nft -f
+# lpha-base.nft — LPHA-SOS 기본 nftables 방화벽 ruleset
+#
+# !! 경고: 이 파일은 예시 ruleset입니다 !!
+# !! 실제 적용 전에 네트워크 환경에 맞게 검토하고 수정하세요 !!
+# !! 잘못 적용하면 네트워크 연결이 끊어질 수 있습니다 !!
+#
+# 적용 방법 (dry-run 확인 후):
+#   sudo nft -c -f security/nftables/lpha-base.nft   # 문법 검사 (dry-run)
+#   sudo nft -f security/nftables/lpha-base.nft       # 실제 적용
+#
+# 기존 규칙 백업:
+#   sudo nft list ruleset > nft-backup-$(date +%Y%m%d).nft
+#
+# 복원:
+#   sudo nft -f nft-backup-YYYYMMDD.nft
+#
+# 설계 원칙:
+# - 기본 deny (deny-by-default) 방향 지향
+# - 로컬호스트 통신은 항상 허용
+# - lpha-vaultd (포트 47831)는 기본 127.0.0.1만 허용
+# - Tailscale은 사용자가 명시적으로 활성화해야 함
+# - 외부 인터넷 노출은 기본 금지
+
+flush ruleset
+
+table inet lpha_filter {
+
+    # ── 허용 포트 집합 ──────────────────────────────────────
+    set allowed_output_ports {
+        type inet_service
+        elements = {
+            # HTTP/HTTPS (패키지 설치, 웹 브라우징)
+            80, 443,
+            # DNS
+            53,
+            # NTP (시간 동기화)
+            123,
+            # SSH (아웃바운드만 — 원격 Git 등)
+            22,
+            # Tailscale (사용 시 활성화)
+            # 41641,
+        }
+    }
+
+    # ── INPUT chain ─────────────────────────────────────────
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # 상태 기반 허용
+        ct state established,related accept
+
+        # 연결 불량 패킷 드롭
+        ct state invalid drop
+
+        # 루프백 허용
+        iif lo accept
+
+        # ICMP (ping) — 제한적 허용
+        ip protocol icmp icmp type { echo-request, echo-reply, destination-unreachable, time-exceeded } accept
+        ip6 nexthdr icmpv6 icmpv6 type { echo-request, echo-reply, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+
+        # lpha-vaultd — 로컬호스트만 허용
+        # (기본: 127.0.0.1에서만 오는 연결만 허용)
+        ip saddr 127.0.0.1 tcp dport 47831 accept
+
+        # Tailscale — 사용자가 명시적으로 활성화해야 함
+        # 아래 주석을 해제하면 Tailscale 트래픽이 허용됩니다:
+        # iif "tailscale0" accept
+
+        # 로컬 AI 서버 — 사용자가 명시적으로 활성화해야 함
+        # iif lo tcp dport 8080 accept
+
+        # 기타 모든 인바운드 트래픽 드롭 (로깅 포함)
+        log prefix "LPHA-DROP-IN: " limit rate 5/minute
+        drop
+    }
+
+    # ── OUTPUT chain ────────────────────────────────────────
+    chain output {
+        type filter hook output priority 0; policy drop;
+
+        # 루프백 허용
+        oif lo accept
+
+        # 상태 기반 허용
+        ct state established,related accept
+
+        # 연결 불량 패킷 드롭
+        ct state invalid drop
+
+        # ICMP 허용
+        ip protocol icmp accept
+        ip6 nexthdr icmpv6 accept
+
+        # DNS
+        udp dport 53 accept
+        tcp dport 53 accept
+
+        # NTP
+        udp dport 123 accept
+
+        # HTTP/HTTPS
+        tcp dport { 80, 443 } accept
+
+        # SSH 아웃바운드 (Git over SSH 등)
+        tcp dport 22 accept
+
+        # Tailscale — 사용자가 명시적으로 활성화해야 함
+        # oif "tailscale0" accept
+        # udp dport 41641 accept
+
+        # 기타 아웃바운드 드롭
+        log prefix "LPHA-DROP-OUT: " limit rate 5/minute
+        drop
+    }
+
+    # ── FORWARD chain ───────────────────────────────────────
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        # 포워딩 기본 금지 (라우터로 동작하지 않음)
+    }
+}
+
+# ── 참고: Tailscale 활성화 시 ──────────────────────────────
+# Tailscale을 사용하려면 아래를 추가하거나 tailscaled 설치 후
+# `sudo tailscale up` 실행:
+#
+# table inet lpha_tailscale {
+#     chain input {
+#         type filter hook input priority -10; policy accept;
+#         iif "tailscale0" accept
+#     }
+#     chain output {
+#         type filter hook output priority -10; policy accept;
+#         oif "tailscale0" accept
+#     }
+# }

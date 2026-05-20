@@ -1,0 +1,44 @@
+{
+  "_comment": "LPHA-SOS Chrome Managed Policy — privacy/security 중심 설정",
+  "_warning": "이 정책 파일은 /etc/opt/chrome/policies/managed/ 에 배치해야 합니다 (시스템 레벨).",
+  "_warning2": "또는 ~/.config/google-chrome/policies/managed/ (사용자 레벨).",
+  "_reference": "https://chromeenterprise.google/policies/",
+
+  "SyncDisabled": true,
+  "BrowserSignin": 0,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "PasswordManagerEnabled": false,
+  "SafeBrowsingEnabled": true,
+  "SafeBrowsingExtendedReportingEnabled": false,
+
+  "MetricsReportingEnabled": false,
+  "ChromeVariations": 2,
+  "UserFeedbackAllowed": false,
+  "SpellCheckServiceEnabled": false,
+
+  "BackgroundModeEnabled": false,
+  "DefaultNotificationsSetting": 2,
+  "DefaultPopupsSetting": 2,
+  "DefaultCookiesSetting": 4,
+
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "DuckDuckGo",
+  "DefaultSearchProviderSearchURL": "https://duckduckgo.com/?q={searchTerms}",
+
+  "HomepageLocation": "http://127.0.0.1:47831",
+  "HomepageIsNewTabPage": false,
+  "RestoreOnStartup": 5,
+  "RestoreOnStartupURLs": ["http://127.0.0.1:47831"],
+
+  "ExtensionInstallBlocklist": ["*"],
+  "ExtensionInstallAllowlist": [],
+
+  "DeveloperToolsAvailability": 2,
+
+  "AllowedDomainsForApps": [],
+
+  "_note_network": "아래 설정은 Tailscale 사용 시 조정이 필요할 수 있습니다.",
+  "_note_extension": "ExtensionInstallAllowlist에 허용할 확장 프로그램 ID를 추가하세요.",
+  "_note_security": "이 정책은 초안입니다. 실제 환경에 따라 조정이 필요합니다."
+}

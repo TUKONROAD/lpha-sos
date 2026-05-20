@@ -1,0 +1,34 @@
+# LPHA-SOS 권한 설정 예시
+# ~/.config/lpha-sos/permissions.toml 로 복사해서 사용하세요.
+
+[lpha_vaultd]
+# Vault 외부 접근 허용 여부
+allow_outside_vault = false
+
+# LAN 바인딩 허용
+allow_lan_binding = false
+
+# Tailscale 바인딩 허용
+allow_tailscale_binding = false
+
+[chrome_capsule]
+# 확장 프로그램 허용 목록 (Chrome 확장 ID)
+# 예: "cjpalhdlnbpafiamejdnhcphjbkeiagm"  # uBlock Origin
+allowed_extensions = []
+
+# 기본 홈페이지
+homepage = "http://127.0.0.1:47831"
+
+[sync]
+# Tailscale 사용 (수동 활성화)
+tailscale_enabled = false
+
+# Syncthing 사용 (수동 설정)
+syncthing_enabled = false
+
+[ai]
+# 로컬 AI 자동 시작 (항상 false)
+auto_start_local_ai = false
+
+# Privacy Check 없이 Cloud AI 전송 허용 (항상 false)
+skip_privacy_check = false
