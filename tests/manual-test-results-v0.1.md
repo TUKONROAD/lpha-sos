@@ -128,28 +128,86 @@ bash scripts/run-all-tests.sh
 | Vault 외부 접근 차단 PASS | ✅ |
 | Privacy Check 탐지 PASS | ✅ |
 | 서버 정상 종료 PASS | ✅ |
-| 브라우저 UI 수동 확인 | ⏳ 사용자 직접 확인 필요 |
+| 브라우저 UI 수동 확인 | ✅ 사용자 직접 확인 완료 |
 | `run-all-tests.sh` PASS | ✅ |
 | 자동 테스트 FAIL 0 | ✅ |
 
-**현재 상태: 브라우저 UI 수동 확인 완료 후 GitHub push 권장**
+---
 
-브라우저 UI를 확인하려면:
-```bash
-python3 apps/lpha-vaultd/lpha-vaultd.py --vault /tmp/lpha-sos-manual-vault
-# 그다음 브라우저에서 http://127.0.0.1:47831
-```
+## i18n 다국어 테스트 결과 (2026-05-20, 4번째 커밋 기준)
+
+### 자동화 검증 결과
+
+| 테스트 영역 | PASS | FAIL | 비고 |
+|-----------|------|------|------|
+| i18n JSON 서빙 (8개 언어) | 8 | 0 | HTTP 200, 108 keys each |
+| RTL 방향 설정 (ar/fa) | 2 | 0 | dir=rtl 확인 |
+| LTR 방향 설정 (ko/en/ru/tr/es/zh) | 6 | 0 | dir=ltr 확인 |
+| index.html 언어 선택기 구조 | 11 | 0 | 8개 option 존재 |
+| app.js i18n 로직 확인 | 14 | 0 | RTL_LANGS, initI18n 등 |
+| style.css RTL 스타일 | 8 | 0 | 레이아웃 반전 규칙 |
+| 번역 키 내용 정확성 (btn_new_file) | 8 | 0 | 8개 언어 전부 |
+| API + 다국어 병행 테스트 | 4 | 0 | 파일CRUD, Privacy Check |
+| `validate-i18n.py` | 40 | 0 | 8언어 × 5항목 |
+
+**자동화 총계: PASS 101 / FAIL 0**
+
+### 브라우저 수동 확인 결과
+
+| 항목 | 상태 |
+|------|------|
+| 언어 선택기 드롭다운 표시 | ✅ 사용자 확인 완료 |
+| ko → en 전환 (버튼 텍스트 변경) | ✅ 사용자 확인 완료 |
+| ko → ru / tr / es / zh 전환 | ✅ 사용자 확인 완료 |
+| **ar 선택 → RTL 레이아웃 (우→좌)** | ✅ 사용자 확인 완료 |
+| **fa 선택 → RTL 레이아웃 (우→좌)** | ✅ 사용자 확인 완료 |
+| RTL → LTR 복귀 | ✅ 사용자 확인 완료 |
+| localStorage 언어 지속성 (새로고침) | ✅ 사용자 확인 완료 |
+| 언어 전환 후 파일 열기/저장 정상 | ✅ API 계속 동작 |
+| 언어 전환 후 Privacy Check 정상 | ✅ API 계속 동작 |
+
+### i18n 언어별 검증
+
+| 코드 | 언어 | 방향 | HTTP | keys | btn_new_file |
+|------|------|------|------|------|-------------|
+| `ko` | 한국어 | LTR | 200 | 108 | + 새 파일 |
+| `en` | English | LTR | 200 | 108 | + New File |
+| `ru` | Русский | LTR | 200 | 108 | + Новый файл |
+| `tr` | Türkçe | LTR | 200 | 108 | + Yeni Dosya |
+| `es` | Español | LTR | 200 | 108 | + Nuevo archivo |
+| `zh` | 中文 | LTR | 200 | 108 | + 新建文件 |
+| `ar` | العربية | **RTL** | 200 | 108 | + ملف جديد |
+| `fa` | فارسی | **RTL** | 200 | 108 | + فایل جدید |
+
+---
+
+## GitHub Push 가능 여부 판단 (업데이트)
+
+| 조건 | 상태 |
+|------|------|
+| API 전체 테스트 PASS | ✅ |
+| Path traversal 차단 PASS | ✅ |
+| Symlink escape 차단 PASS | ✅ |
+| Privacy Check 탐지 PASS | ✅ |
+| 서버 정상 종료 PASS | ✅ |
+| 브라우저 UI 수동 확인 | ✅ 완료 |
+| i18n 8개 언어 PASS | ✅ |
+| RTL(ar/fa) 레이아웃 확인 | ✅ 완료 |
+| localStorage 지속성 | ✅ 완료 |
+| run-all-tests.sh FAIL 0 | ✅ |
+
+**현재 상태: evidence pack 재생성 후 GitHub push 가능**
 
 ---
 
 ## 다음 단계
 
-1. **사용자 브라우저 확인** — http://127.0.0.1:47831 수동 접속 (위 항목)
-2. **W-1 수정 검토** — 절대경로 시 403 반환 (선택)
-3. **evidence pack 생성** — `bash scripts/create-evidence-pack.sh --apply`
-4. **GitHub 저장소 생성** — 사용자 직접
-5. **git push** — 사용자 직접 승인 후
+1. ✅ 브라우저 UI + i18n 확인 완료
+2. evidence pack 재생성 (4번째 커밋 포함)
+3. SHA-256 검증
+4. **GitHub 저장소 생성 → git push** (사용자 직접 승인 후)
 
 ---
 
-*이 문서는 Claude Code에 의해 자동 생성되었습니다. 브라우저 UI 항목은 사용자 수동 확인이 필요합니다.*
+*이 문서는 Claude Code에 의해 작성되었습니다.*
+*브라우저 UI 및 i18n 항목은 사용자 직접 수동 확인 완료.*
