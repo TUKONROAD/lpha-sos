@@ -356,6 +356,62 @@ cat evidence/releases/scriptor-os-lite-v0.1.tar.gz.sha256
 
 ---
 
+## F. 다국어 i18n 수동 테스트
+
+*lpha-vaultd가 실행 중인 상태에서 브라우저로 http://127.0.0.1:47831 접속*
+
+### F-1. 자동 언어 감지
+
+- [ ] 브라우저 언어가 지원 언어(ko/en/ru/tr/fa/ar/es/zh)인 경우 자동 적용되는지 확인
+
+### F-2. 언어 선택기 표시
+
+- [ ] 상단 툴바 우측에 언어 선택 드롭다운 표시
+- [ ] 8개 언어 옵션 표시 (한국어, English, Русский, Türkçe, Español, 中文, العربية, فارسی)
+
+### F-3. 한국어 → English 전환
+
+- [ ] "English" 선택
+- [ ] 툴바 버튼이 "New File", "Save", "Privacy Check"로 변경
+- [ ] 사이드바 헤더가 "Vault Explorer"로 변경
+- [ ] 패널 탭이 "Preview", "Backlinks", "Tags", "Tools"로 변경
+- [ ] 선택 언어가 localStorage에 저장되어 새로고침 후에도 유지
+
+### F-4. RTL 언어 전환 (العربية)
+
+- [ ] "العربية" 선택
+- [ ] `<html dir="rtl">` 속성 적용 확인 (브라우저 개발자도구)
+- [ ] 레이아웃이 우→좌로 반전: 사이드바가 오른쪽, 패널이 왼쪽
+- [ ] 텍스트가 오른쪽 정렬
+- [ ] 에디터 텍스트 입력 방향이 RTL
+
+### F-5. RTL 언어 전환 (فارسی)
+
+- [ ] "فارسی" 선택
+- [ ] `dir="rtl"` 적용 확인
+- [ ] 레이아웃 반전 확인
+
+### F-6. RTL → LTR 복귀
+
+- [ ] RTL 언어 선택 후 "English"로 전환
+- [ ] `dir="ltr"` 복귀 확인
+- [ ] 레이아웃 정상 복귀
+
+### F-7. 언어 지속성
+
+- [ ] 언어 선택 후 페이지 새로고침
+- [ ] 선택한 언어가 유지됨 (localStorage)
+
+### F-8. i18n 자동 검증
+
+```bash
+python3 scripts/validate-i18n.py
+```
+
+- [ ] PASS: 8개 언어, 108개 key, RTL 설정 모두 정상
+
+---
+
 ## 테스트 완료 서명
 
 | 항목 | 상태 | 날짜 |
@@ -365,6 +421,7 @@ cat evidence/releases/scriptor-os-lite-v0.1.tar.gz.sha256
 | C. Privacy Router | [ ] | |
 | D. Evidence Pack | [ ] | |
 | E. GitHub 배포 전 | [ ] | |
+| F. 다국어 i18n | [ ] | |
 | run-all-tests.sh PASS | [ ] | |
 
 ---

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,29 +13,40 @@
 
   <!-- 툴바 -->
   <div class="toolbar">
-    <span class="toolbar-title">LPHA Vault Web</span>
+    <span class="toolbar-title" id="toolbar-title">LPHA Vault Web</span>
     <div class="toolbar-sep"></div>
-    <button class="btn btn-primary" id="btn-new-file" title="새 Markdown 파일 생성">+ 새 파일</button>
-    <button class="btn" id="btn-save" title="현재 파일 저장 (Ctrl+S)">저장</button>
+    <button class="btn btn-primary" id="btn-new-file" title="">+ 새 파일</button>
+    <button class="btn" id="btn-save" title="">저장</button>
     <div class="toolbar-sep"></div>
-    <button class="btn btn-privacy" id="btn-privacy-check" title="선택 텍스트 또는 현재 문서 개인정보 검사">
-      Privacy Check
-    </button>
-    <button class="btn btn-ai" id="btn-local-ai" title="로컬 AI 연결 (수동 실행 필요)">
-      Local AI
-    </button>
-    <button class="btn btn-ai" id="btn-cloud-ai" title="Cloud AI 사용 안내">
-      Cloud AI
-    </button>
+    <button class="btn btn-privacy" id="btn-privacy-check">Privacy Check</button>
+    <button class="btn btn-ai" id="btn-local-ai">Local AI</button>
+    <button class="btn btn-ai" id="btn-cloud-ai">Cloud AI</button>
     <div class="toolbar-sep"></div>
-    <button class="btn" id="btn-git-backup" title="Git 백업">Git 백업</button>
+    <button class="btn" id="btn-git-backup">Git 백업</button>
     <div class="toolbar-spacer"></div>
+
+    <!-- 언어 선택기 -->
+    <div class="lang-selector-wrap">
+      <label class="lang-label-text" id="lang-selector-label" for="lang-selector">언어</label>
+      <select class="lang-selector" id="lang-selector" aria-label="Language">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="tr">Türkçe</option>
+        <option value="es">Español</option>
+        <option value="zh">中文</option>
+        <option value="ar">العربية</option>
+        <option value="fa">فارسی</option>
+      </select>
+    </div>
+
+    <div class="toolbar-sep"></div>
     <div id="sync-status" class="status-item text-small">
       <span class="status-dot" id="sync-dot"></span>
       <span id="sync-label">동기화</span>
     </div>
     <div class="toolbar-sep"></div>
-    <button class="btn" id="btn-search-toggle" title="검색">검색</button>
+    <button class="btn" id="btn-search-toggle">검색</button>
   </div>
 
   <!-- 작업 공간 -->
@@ -44,9 +55,9 @@
     <!-- 좌측: 파일 트리 -->
     <div class="sidebar">
       <div class="sidebar-header">
-        <span>Vault 탐색기</span>
+        <span id="sidebar-header-text">Vault 탐색기</span>
         <span style="margin-left:auto;cursor:pointer;font-size:10px;color:var(--accent-blue);"
-              id="btn-refresh-tree" title="새로고침">&#8635;</span>
+              id="btn-refresh-tree" title="Refresh">&#8635;</span>
       </div>
       <div class="sidebar-search">
         <input type="text" id="tree-search-input" placeholder="파일 검색..." autocomplete="off" spellcheck="false">
@@ -54,7 +65,7 @@
       <div class="file-tree" id="file-tree">
         <div class="empty-state" style="height:200px;">
           <div class="loading-spinner"></div>
-          <div class="text-small text-muted mt-8">로딩 중...</div>
+          <div class="text-small text-muted mt-8" id="tree-loading-text">로딩 중...</div>
         </div>
       </div>
     </div>
@@ -70,15 +81,16 @@
         <div class="editor-textarea-wrap">
           <div class="empty-state" id="editor-placeholder">
             <div class="empty-icon">&#128221;</div>
-            <div class="empty-title">LPHA Vault Web v0.1</div>
+            <div class="empty-title" id="placeholder-title">LPHA Vault Web v0.1</div>
             <div class="empty-desc">
-              좌측 파일 탐색기에서 파일을 선택하거나,<br>
-              "새 파일" 버튼으로 Markdown 파일을 만드세요.<br><br>
-              <span class="text-muted">lpha-vaultd: http://127.0.0.1:47831</span>
+              <span id="placeholder-desc">좌측 파일 탐색기에서 파일을 선택하거나,<br>
+              "새 파일" 버튼으로 Markdown 파일을 만드세요.</span>
+              <br><br>
+              <span class="text-muted" id="placeholder-server">lpha-vaultd: http://127.0.0.1:47831</span>
             </div>
           </div>
           <textarea id="editor-textarea" class="hidden"
-            placeholder="Markdown을 입력하세요...&#10;&#10;[[위키링크]] #태그 지원"
+            placeholder="Markdown을 입력하세요..."
             spellcheck="false" autocomplete="off" autocorrect="off"></textarea>
         </div>
       </div>
@@ -94,19 +106,23 @@
       </div>
       <div class="panel-content" id="panel-preview">
         <div class="empty-state" style="height:200px;">
-          <div class="empty-desc">파일을 열면 미리보기가 표시됩니다</div>
+          <div class="empty-desc" id="preview-empty-text">파일을 열면 미리보기가 표시됩니다</div>
         </div>
       </div>
       <div class="panel-content hidden" id="panel-backlinks">
         <div class="panel-section">
-          <div class="panel-section-title">백링크</div>
-          <div id="backlinks-list" class="text-small text-muted">파일을 선택하세요</div>
+          <div class="panel-section-title" id="panel-backlinks-title">백링크</div>
+          <div id="backlinks-list" class="text-small text-muted">
+            <span id="backlinks-select-text">파일을 선택하세요</span>
+          </div>
         </div>
       </div>
       <div class="panel-content hidden" id="panel-tags">
         <div class="panel-section">
-          <div class="panel-section-title">태그</div>
-          <div id="tags-list" class="text-small text-muted">파일을 선택하세요</div>
+          <div class="panel-section-title" id="panel-tags-title">태그</div>
+          <div id="tags-list" class="text-small text-muted">
+            <span id="tags-select-text">파일을 선택하세요</span>
+          </div>
         </div>
         <div class="panel-section">
           <div class="panel-section-title">위키링크</div>
@@ -115,7 +131,7 @@
       </div>
       <div class="panel-content hidden" id="panel-tools">
         <div class="panel-section">
-          <div class="panel-section-title">AI 도구</div>
+          <div class="panel-section-title" id="tools-ai-title">AI 도구</div>
           <button class="btn btn-ai" style="width:100%;margin-bottom:6px;" id="tools-local-ai">
             Local AI 연결
           </button>
@@ -127,18 +143,16 @@
           </button>
         </div>
         <div class="panel-section mt-8">
-          <div class="panel-section-title">백업 / 동기화</div>
+          <div class="panel-section-title" id="tools-backup-title">백업 / 동기화</div>
           <button class="btn" style="width:100%;margin-bottom:6px;" id="tools-git-backup">
             Git 백업
           </button>
-          <div class="text-small text-muted mt-8">
-            Syncthing/Tailscale 동기화는<br>별도로 설정해야 합니다.<br>
-            <a href="https://tailscale.com" target="_blank" rel="noopener noreferrer"
-               style="color:var(--accent-blue)">docs/sync-over-tailscale.md</a>
+          <div class="text-small text-muted mt-8" id="tools-syncthing-note">
+            Syncthing/Tailscale 동기화는<br>별도로 설정해야 합니다.
           </div>
         </div>
         <div class="panel-section mt-8">
-          <div class="panel-section-title">서버 상태</div>
+          <div class="panel-section-title" id="tools-server-title">서버 상태</div>
           <div id="server-status-display" class="text-small text-muted">확인 중...</div>
         </div>
       </div>

@@ -7,13 +7,195 @@
 
 const API_BASE = 'http://127.0.0.1:47831';
 const AUTOSAVE_DELAY_MS = 1500;
+const RTL_LANGS = new Set(['ar', 'fa']);
+const SUPPORTED_LANGS = ['ko', 'en', 'ru', 'tr', 'fa', 'ar', 'es', 'zh'];
+const LANG_STORAGE_KEY = 'lpha-vault-lang';
+
+// ── i18n ──────────────────────────────────────────────────
+
+const i18n = {
+  _data: {},
+  _lang: 'en',
+
+  async load(lang) {
+    // 지원 언어 검증
+    if (!SUPPORTED_LANGS.includes(lang)) lang = 'en';
+    try {
+      const res = await fetch(`i18n/${lang}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      this._data = await res.json();
+      this._lang = lang;
+    } catch (e) {
+      // fallback: en
+      if (lang !== 'en') {
+        try {
+          const res = await fetch('i18n/en.json');
+          this._data = await res.json();
+          this._lang = 'en';
+        } catch (_) { this._data = {}; }
+      }
+    }
+  },
+
+  t(key, vars = {}) {
+    let str = this._data[key] || key;
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replace(`{${k}}`, v);
+    }
+    return str;
+  },
+
+  get dir() {
+    return RTL_LANGS.has(this._lang) ? 'rtl' : 'ltr';
+  },
+
+  get lang() { return this._lang; },
+};
+
+function detectBrowserLang() {
+  const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  // 정확 매칭 우선 (예: 'ko', 'zh')
+  if (SUPPORTED_LANGS.includes(nav)) return nav;
+  // 접두사 매칭 (예: 'zh-tw' → 'zh', 'ko-kr' → 'ko')
+  const prefix = nav.split('-')[0];
+  if (SUPPORTED_LANGS.includes(prefix)) return prefix;
+  return 'en';
+}
+
+async function initI18n() {
+  const saved = localStorage.getItem(LANG_STORAGE_KEY);
+  const lang = saved || detectBrowserLang();
+  await i18n.load(lang);
+  applyI18n();
+  applyDir();
+}
+
+function applyDir() {
+  document.documentElement.setAttribute('dir', i18n.dir);
+  document.documentElement.setAttribute('lang', i18n.lang);
+  // RTL: 레이아웃 클래스 토글
+  if (i18n.dir === 'rtl') {
+    document.body.classList.add('rtl');
+  } else {
+    document.body.classList.remove('rtl');
+  }
+}
+
+function applyI18n() {
+  const t = (k, v) => i18n.t(k, v);
+
+  // 툴바
+  const toolbar_title = el('toolbar-title');
+  if (toolbar_title) toolbar_title.textContent = t('app_title');
+
+  const btn_new = el('btn-new-file');
+  if (btn_new) btn_new.textContent = t('btn_new_file');
+
+  const btn_save = el('btn-save');
+  if (btn_save) btn_save.textContent = t('btn_save');
+
+  const btn_pc = el('btn-privacy-check');
+  if (btn_pc) btn_pc.textContent = t('btn_privacy_check');
+
+  const btn_lai = el('btn-local-ai');
+  if (btn_lai) btn_lai.textContent = t('btn_local_ai');
+
+  const btn_cai = el('btn-cloud-ai');
+  if (btn_cai) btn_cai.textContent = t('btn_cloud_ai');
+
+  const btn_git = el('btn-git-backup');
+  if (btn_git) btn_git.textContent = t('btn_git_backup');
+
+  const btn_st = el('btn-search-toggle');
+  if (btn_st) btn_st.textContent = t('btn_search');
+
+  // 사이드바
+  const sidebar_hdr = el('sidebar-header-text');
+  if (sidebar_hdr) sidebar_hdr.textContent = t('sidebar_vault_explorer');
+
+  const search_inp = el('tree-search-input');
+  if (search_inp) search_inp.placeholder = t('sidebar_search_placeholder');
+
+  // 탭
+  const no_tab = el('no-file-tab');
+  if (no_tab) no_tab.textContent = t('editor_no_file_tab');
+
+  // 패널 탭
+  document.querySelectorAll('.panel-tab').forEach(tab => {
+    const panel = tab.dataset.panel;
+    const keyMap = {
+      preview: 'panel_preview',
+      backlinks: 'panel_backlinks',
+      tags: 'panel_tags',
+      tools: 'panel_tools',
+    };
+    if (keyMap[panel]) tab.textContent = t(keyMap[panel]);
+  });
+
+  // placeholder
+  const ph_title = el('placeholder-title');
+  if (ph_title) ph_title.textContent = t('editor_placeholder_title');
+
+  const ph_desc = el('placeholder-desc');
+  if (ph_desc) ph_desc.textContent = t('editor_placeholder_desc');
+
+  const ph_srv = el('placeholder-server');
+  if (ph_srv) ph_srv.textContent = t('editor_placeholder_server');
+
+  const ta = el('editor-textarea');
+  if (ta) ta.placeholder = t('editor_textarea_placeholder');
+
+  // 패널 초기 텍스트
+  const prev_empty = el('preview-empty-text');
+  if (prev_empty) prev_empty.textContent = t('preview_empty');
+
+  const bl_sel = el('backlinks-select-text');
+  if (bl_sel) bl_sel.textContent = t('backlinks_select_file');
+
+  const tg_sel = el('tags-select-text');
+  if (tg_sel) tg_sel.textContent = t('tags_select_file');
+
+  // 상태바
+  const sync_lb = el('sync-label');
+  if (sync_lb) sync_lb.textContent = t('sync_label');
+
+  // tools 패널
+  const tc_lai = el('tools-local-ai');
+  if (tc_lai) tc_lai.textContent = t('tools_connect_local_ai');
+
+  const tc_pc = el('tools-privacy-check');
+  if (tc_pc) tc_pc.textContent = t('tools_privacy_check');
+
+  const tc_cai = el('tools-cloud-ai-guide');
+  if (tc_cai) tc_cai.textContent = t('tools_cloud_ai_guide');
+
+  const tc_git = el('tools-git-backup');
+  if (tc_git) tc_git.textContent = t('tools_git_backup');
+
+  // 언어 선택기 label
+  const lang_lb = el('lang-selector-label');
+  if (lang_lb) lang_lb.textContent = t('lang_label');
+}
+
+async function switchLang(lang) {
+  localStorage.setItem(LANG_STORAGE_KEY, lang);
+  await i18n.load(lang);
+  applyI18n();
+  applyDir();
+  // 현재 상태에 따라 동적 텍스트도 갱신
+  if (!state.currentFile) {
+    const no_tab = el('no-file-tab');
+    if (no_tab) no_tab.textContent = i18n.t('editor_no_file_tab');
+  }
+  updateWordCount(el('editor-textarea') ? el('editor-textarea').value : '');
+}
 
 // ── 상태 ──────────────────────────────────────────────────
 
 const state = {
-  currentFile: null,   // 현재 열린 파일 경로
-  files: [],           // 전체 파일 목록
-  isDirty: false,      // 미저장 변경 여부
+  currentFile: null,
+  files: [],
+  isDirty: false,
   autosaveTimer: null,
   panelMode: 'preview',
   searchMode: false,
@@ -95,16 +277,16 @@ async function checkServerStatus() {
   try {
     const status = await apiGet('/api/status');
     el('vault-dot').className = 'status-dot ok';
-    el('vault-label').textContent = `Vault: ${status.vault}`;
+    el('vault-label').textContent = i18n.t('status_vault_prefix') + status.vault;
     el('server-status-display').innerHTML =
-      `<div>상태: <span style="color:var(--accent-green)">연결됨</span></div>
+      `<div>${i18n.t('status_server_ok')}: <span style="color:var(--accent-green)">${i18n.t('status_server_ok')}</span></div>
        <div class="mt-8">Vault: <span class="mono">${escapeHtml(status.vault)}</span></div>
-       <div>버전: ${escapeHtml(status.version)}</div>`;
+       <div>v${escapeHtml(status.version)}</div>`;
   } catch (e) {
     el('vault-dot').className = 'status-dot err';
-    el('vault-label').textContent = 'lpha-vaultd 연결 실패';
+    el('vault-label').textContent = i18n.t('status_connect_fail');
     el('server-status-display').innerHTML =
-      `<div style="color:var(--accent-red)">연결 실패</div>
+      `<div style="color:var(--accent-red)">${i18n.t('status_server_fail')}</div>
        <div class="mt-8 text-muted">lpha-vaultd를 실행하세요:<br>
        <code class="mono">python3 apps/lpha-vaultd/lpha-vaultd.py</code></div>`;
   }
@@ -121,8 +303,8 @@ async function loadFileTree() {
   } catch (e) {
     treeEl.innerHTML =
       `<div class="empty-state" style="height:150px;">
-        <div style="color:var(--accent-red);font-size:12px;">트리 로드 실패</div>
-        <div class="text-small text-muted">lpha-vaultd 실행 확인</div>
+        <div style="color:var(--accent-red);font-size:12px;">${i18n.t('tree_load_fail')}</div>
+        <div class="text-small text-muted">${i18n.t('status_connect_fail')}</div>
        </div>`;
   }
 }
@@ -135,7 +317,7 @@ function renderFileTree(files, filterQuery) {
   if (filtered.length === 0) {
     treeEl.innerHTML =
       `<div class="empty-state" style="height:150px;">
-        <div class="empty-desc">${q ? '검색 결과 없음' : 'Vault가 비어 있습니다'}</div>
+        <div class="empty-desc">${q ? i18n.t('tree_search_no_result') : i18n.t('tree_empty')}</div>
        </div>`;
     return;
   }
@@ -210,7 +392,7 @@ async function openFile(path) {
 
     textarea.focus();
   } catch (e) {
-    showToast(`파일 열기 실패: ${e.message}`, 'error');
+    showToast(i18n.t('toast_file_open_fail', {error: e.message}), 'error');
   }
 }
 
@@ -283,11 +465,11 @@ async function saveCurrentFile() {
       content,
     });
     state.isDirty = false;
-    el('autosave-label').textContent = '저장됨';
+    el('autosave-label').textContent = i18n.t('autosave_saved');
     setTimeout(() => { el('autosave-label').textContent = ''; }, 2000);
     renderFileTree(state.files, el('tree-search-input').value);
   } catch (e) {
-    showToast(`저장 실패: ${e.message}`, 'error');
+    showToast(i18n.t('toast_save_fail', {error: e.message}), 'error');
   }
 }
 
@@ -341,7 +523,7 @@ async function doCreateNewFile() {
     });
     await loadFileTree();
     await openFile(name);
-    showToast(`파일 생성: ${name}`, 'success');
+    showToast(i18n.t('toast_file_created', {path: name}), 'success');
   } catch (e) {
     showToast(`파일 생성 실패: ${e.message}`, 'error');
   }
@@ -366,9 +548,9 @@ async function deleteFile(path) {
     await apiDelete(`/api/file?path=${encodeURIComponent(path)}`);
     if (state.currentFile === path) doCloseFile();
     await loadFileTree();
-    showToast(`삭제됨: ${path}`, 'success');
+    showToast(i18n.t('toast_file_deleted', {path}), 'success');
   } catch (e) {
-    showToast(`삭제 실패: ${e.message}`, 'error');
+    showToast(i18n.t('toast_delete_fail', {error: e.message}), 'error');
   }
 }
 
@@ -424,7 +606,7 @@ function updatePreview(markdown) {
       const target = link.dataset.target;
       const file = state.files.find(f => f.name === target + '.md' || f.path.endsWith('/' + target + '.md') || f.path === target + '.md');
       if (file) openFile(file.path);
-      else showToast(`파일 없음: ${target}.md`, 'warning');
+      else showToast(i18n.t('toast_file_not_found', {name: target}), 'warning');
     });
   });
 }
@@ -602,7 +784,7 @@ function extractAndShowWikilinks(content) {
           f.path === target + '.md'
         );
         if (file) openFile(file.path);
-        else showToast(`파일 없음: ${target}.md`, 'warning');
+        else showToast(i18n.t('toast_file_not_found', {name: target}), 'warning');
       });
     });
   }
@@ -626,12 +808,12 @@ async function runPrivacyCheck() {
   } else if (state.currentFile) {
     text = ta.value;
   } else {
-    showToast('파일을 열거나 텍스트를 선택하세요', 'warning');
+    showToast(i18n.t('toast_select_text'), 'warning');
     return;
   }
 
   if (text.length > 50000) {
-    showToast('텍스트가 너무 큽니다 (50000자 제한)', 'warning');
+    showToast(i18n.t('toast_text_too_large'), 'warning');
     return;
   }
 
@@ -639,7 +821,7 @@ async function runPrivacyCheck() {
     const result = await apiPost('/api/privacy-check', { text });
     showPrivacyResult(result);
   } catch (e) {
-    showToast(`Privacy Check 실패: ${e.message}`, 'error');
+    showToast(i18n.t('toast_privacy_fail', {error: e.message}), 'error');
   }
 }
 
@@ -843,8 +1025,22 @@ function escapeAttr(str) {
 // ── 초기화 ────────────────────────────────────────────────
 
 async function init() {
+  await initI18n();        // i18n 로드 및 UI 적용 (언어 감지/localStorage)
   await checkServerStatus();
   await loadFileTree();
+}
+
+// ── 언어 선택기 이벤트 ────────────────────────────────────
+
+const langSelect = el('lang-selector');
+if (langSelect) {
+  langSelect.addEventListener('change', async (e) => {
+    await switchLang(e.target.value);
+    // 현재 파일이 열려있으면 미리보기/백링크 갱신
+    if (state.currentFile && state.panelMode === 'preview') {
+      updatePreview(el('editor-textarea').value);
+    }
+  });
 }
 
 init().catch(console.error);

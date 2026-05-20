@@ -727,3 +727,113 @@ html, body {
   max-width: 260px;
   line-height: 1.6;
 }
+
+/* ── 언어 선택기 ── */
+
+.lang-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.lang-label-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.lang-selector {
+  padding: 3px 6px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  min-width: 90px;
+}
+
+.lang-selector:hover {
+  border-color: var(--accent-blue);
+}
+
+.lang-selector option {
+  background: var(--bg-panel);
+}
+
+/* ── RTL 레이아웃 지원 ── */
+
+/* RTL 전환 시 사이드바/패널 방향 반전 */
+html[dir="rtl"] .workspace {
+  flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .sidebar {
+  border-right: none;
+  border-left: 1px solid var(--border-color);
+}
+
+html[dir="rtl"] .right-panel {
+  border-left: none;
+  border-right: 1px solid var(--border-color);
+}
+
+/* RTL 툴바 — 좌우 여백 반전 */
+html[dir="rtl"] .toolbar-title {
+  margin-right: 0;
+  margin-left: 4px;
+}
+
+html[dir="rtl"] .toolbar-spacer {
+  order: -1;
+}
+
+/* RTL 파일 트리 들여쓰기 방향 */
+html[dir="rtl"] .tree-item {
+  padding-left: 8px !important;
+  padding-right: var(--rtl-indent, 8px);
+  direction: rtl;
+}
+
+/* RTL 에디터 */
+html[dir="rtl"] #editor-textarea {
+  direction: rtl;
+  text-align: right;
+}
+
+/* RTL 토스트 위치 */
+html[dir="rtl"] #toast-container {
+  right: auto;
+  left: 16px;
+}
+
+/* RTL 모달 푸터 */
+html[dir="rtl"] .modal-footer {
+  flex-direction: row-reverse;
+}
+
+/* RTL 패널 섹션 */
+html[dir="rtl"] .panel-section-title {
+  text-align: right;
+}
+
+/* RTL finding 아이템 (왼쪽 테두리 → 오른쪽) */
+html[dir="rtl"] .finding-item {
+  border-left: none;
+  border-right: 3px solid var(--border-color);
+  padding-left: 6px;
+  padding-right: 10px;
+}
+
+html[dir="rtl"] .finding-high { border-right-color: var(--accent-red); }
+html[dir="rtl"] .finding-medium { border-right-color: var(--accent-orange); }
+html[dir="rtl"] .finding-low { border-right-color: var(--text-muted); }
+html[dir="rtl"] .finding-critical { border-right-color: var(--accent-red); }
+
+/* RTL 언어 선택기 순서 조정 */
+html[dir="rtl"] .lang-selector-wrap {
+  flex-direction: row-reverse;
+}

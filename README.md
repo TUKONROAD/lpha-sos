@@ -235,6 +235,25 @@ Chrome, Obsidian, Brave, AI 모델 같은 외부 구성요소는 **사용자 동
 
 ---
 
+## 지원 언어 (LPHA Vault Web)
+
+LPHA Vault Web은 다음 언어를 지원합니다:
+
+| 코드 | 언어 | 방향 |
+|------|------|------|
+| `ko` | 한국어 | LTR |
+| `en` | English | LTR |
+| `ru` | Русский | LTR |
+| `tr` | Türkçe | LTR |
+| `es` | Español | LTR |
+| `zh` | 中文 | LTR |
+| `ar` | العربية | **RTL** |
+| `fa` | فارسی | **RTL** |
+
+브라우저 언어 자동 감지 → localStorage 저장 → 아랍어/페르시아어 선택 시 RTL 레이아웃 자동 적용.
+
+---
+
 ## 품질 원칙
 
 Scriptor OS / LPHA-SOS는 구현 후 바로 배포하지 않습니다.

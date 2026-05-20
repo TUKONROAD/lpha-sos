@@ -149,6 +149,15 @@ REQUIRED_FILES=(
   "scripts/run-all-tests.sh"
   "scripts/create-evidence-pack.sh"
   "scripts/create-source-archive.sh"
+  "scripts/validate-i18n.py"
+  "apps/lpha-vault-web/i18n/ko.json"
+  "apps/lpha-vault-web/i18n/en.json"
+  "apps/lpha-vault-web/i18n/ru.json"
+  "apps/lpha-vault-web/i18n/tr.json"
+  "apps/lpha-vault-web/i18n/fa.json"
+  "apps/lpha-vault-web/i18n/ar.json"
+  "apps/lpha-vault-web/i18n/es.json"
+  "apps/lpha-vault-web/i18n/zh.json"
 )
 for f in "${REQUIRED_FILES[@]}"; do
   if [[ -f "${f}" ]]; then
@@ -157,6 +166,19 @@ for f in "${REQUIRED_FILES[@]}"; do
     fail "파일 없음: ${f}"
   fi
 done
+
+# ──────────────────────────────────────────────────────────
+section "4-b. i18n 검증"
+if [[ -f "scripts/validate-i18n.py" ]]; then
+  if python3 scripts/validate-i18n.py > /dev/null 2>&1; then
+    pass "i18n 검증 통과 (8개 언어, 108개 key, RTL 확인)"
+  else
+    fail "i18n 검증 실패"
+    python3 scripts/validate-i18n.py 2>&1 | grep "\[FAIL\]" | head -10
+  fi
+else
+  fail "validate-i18n.py 없음"
+fi
 
 # ──────────────────────────────────────────────────────────
 section "5. smoke test"
